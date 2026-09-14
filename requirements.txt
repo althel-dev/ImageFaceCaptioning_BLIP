@@ -1,0 +1,8 @@
+torch
+torchvision
+transformers
+accelerate
+pillow
+pandas
+scikit-learn
+dlib
