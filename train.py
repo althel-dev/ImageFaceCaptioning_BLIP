@@ -12,10 +12,6 @@ from transformers import (
 from dataset import FaceCaptionDataset
 
 
-# ============================================
-# Configuration
-# ============================================
-
 MODEL_NAME = (
     "Salesforce/blip-image-captioning-base"
 )
@@ -33,10 +29,6 @@ OUTPUT_DIR = (
 )
 
 
-# ============================================
-# Load processor
-# ============================================
-
 print(
     "Loading BLIP processor..."
 )
@@ -45,10 +37,6 @@ processor = BlipProcessor.from_pretrained(
     MODEL_NAME
 )
 
-
-# ============================================
-# Load model
-# ============================================
 
 print(
     "Loading BLIP model..."
@@ -59,10 +47,6 @@ model = BlipForConditionalGeneration.from_pretrained(
 )
 
 
-# ============================================
-# Load CSV
-# ============================================
-
 df = pd.read_csv(
     CSV_PATH
 )
@@ -72,10 +56,6 @@ print(
     f"Total images: {len(df)}"
 )
 
-
-# ============================================
-# Split dataset
-# ============================================
 
 train_df, temp_df = train_test_split(
     df,
@@ -103,10 +83,6 @@ print(
 )
 
 
-# ============================================
-# Create datasets
-# ============================================
-
 train_dataset = FaceCaptionDataset(
     train_df,
     IMAGE_DIR,
@@ -119,10 +95,6 @@ val_dataset = FaceCaptionDataset(
     processor
 )
 
-
-# ============================================
-# Training arguments
-# ============================================
 
 training_args = TrainingArguments(
 
@@ -152,10 +124,6 @@ training_args = TrainingArguments(
 )
 
 
-# ============================================
-# Trainer
-# ============================================
-
 trainer = Trainer(
 
     model=model,
@@ -168,20 +136,12 @@ trainer = Trainer(
 )
 
 
-# ============================================
-# Train
-# ============================================
-
 print(
     "\nStarting training...\n"
 )
 
 trainer.train()
 
-
-# ============================================
-# Save
-# ============================================
 
 trainer.save_model(
     OUTPUT_DIR
