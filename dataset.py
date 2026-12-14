@@ -40,29 +40,14 @@ class FaceCaptionDataset(Dataset):
 
         row = self.dataframe.iloc[idx]
 
-
-        # ========================================
-        # Image path
-        # ========================================
-
         image_path = os.path.join(
             self.image_dir,
             row["image"]
         )
 
-
-        # ========================================
-        # Load original image
-        # ========================================
-
         image = Image.open(
             image_path
         ).convert("RGB")
-
-
-        # ========================================
-        # Detect and crop face
-        # ========================================
 
         try:
 
@@ -72,15 +57,8 @@ class FaceCaptionDataset(Dataset):
 
         except ValueError:
 
-            # If no face is detected,
-            # use original image.
-
+            # Use the original image when no face is detected.
             face = image
-
-
-        # ========================================
-        # Create caption
-        # ========================================
 
         caption = (
             f"face shape: {row['face_shape']}; "
@@ -88,11 +66,6 @@ class FaceCaptionDataset(Dataset):
             f"nose shape: {row['nose_shape']}; "
             f"lip shape: {row['lip_shape']}"
         )
-
-
-        # ========================================
-        # BLIP processing
-        # ========================================
 
         encoding = self.processor(
             images=face,
@@ -102,7 +75,6 @@ class FaceCaptionDataset(Dataset):
             max_length=self.max_length,
             return_tensors="pt"
         )
-
 
         pixel_values = (
             encoding["pixel_values"]
@@ -119,18 +91,12 @@ class FaceCaptionDataset(Dataset):
             .squeeze(0)
         )
 
-
-        # ========================================
-        # Labels
-        # ========================================
-
         labels = input_ids.clone()
 
         labels[
             labels ==
             self.processor.tokenizer.pad_token_id
         ] = -100
-
 
         return {
             "pixel_values": pixel_values,
